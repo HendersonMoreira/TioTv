@@ -20,6 +20,35 @@ body,
   min-height: 100%;
 }
 
+html::-webkit-scrollbar {
+  width: 12px;
+}
+
+html::-webkit-scrollbar-track {
+  background: #0a0d26;
+}
+
+html::-webkit-scrollbar-thumb {
+  border: 3px solid #0a0d26;
+  border-radius: 999px;
+  background: #8065ee;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: #a68eff;
+}
+
+@supports (-moz-appearance: none) {
+  html {
+    scrollbar-color: #8065ee #0a0d26;
+    scrollbar-width: thin;
+  }
+
+  body {
+    scrollbar-color: auto;
+  }
+}
+
 body {
   font-family: 'Outfit', sans-serif;
   background:
@@ -27,6 +56,20 @@ body {
     radial-gradient(circle at 88% 10%, rgba(249, 178, 51, 0.24), transparent 35%),
     linear-gradient(180deg, #0e1122 0%, #0b1021 56%, #090b17 100%);
   color: var(--text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body {
+    cursor: url('./assets/anime-cursor.svg') 3 2, auto;
+  }
+
+  :is(button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"]), .panel-card-img) {
+    cursor: url('./assets/anime-cursor.svg') 3 2, pointer !important;
+  }
+
+  :is(input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, [contenteditable="true"]) {
+    cursor: text;
+  }
 }
 
 a {
