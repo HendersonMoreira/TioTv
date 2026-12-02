@@ -60,11 +60,11 @@ body {
 
 @media (hover: hover) and (pointer: fine) {
   body {
-    cursor: url('./assets/anime-cursor.svg') 3 2, auto;
+    cursor: url('./assets/cursor-normal.png') 11 1, auto;
   }
 
   :is(button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"]), .panel-card-img) {
-    cursor: url('./assets/anime-cursor.svg') 3 2, pointer !important;
+    cursor: url('./assets/cursor-hover.png') 2 1, pointer !important;
   }
 
   :is(input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, [contenteditable="true"]) {
