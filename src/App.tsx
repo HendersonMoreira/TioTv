@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { createLibraryStore } from './services/library';
 import {
   fetchTVShowDetails,
   getBackdropUrlBySize,
@@ -59,7 +60,6 @@ const ADULT_PIN = '1425';
 const ADULT_SESSION_KEY = 'tiotv_adult_unlocked';
 const FREE_TIER_YEAR = '2025';
 const PREMIUM_TRIAL_DAYS = 3;
-const WATCH_HISTORY_STORAGE_KEY = 'tiotv_watch_history_v1';
 const RECOMMENDATION_STOP_WORDS = new Set([
   'para',
   'com',
@@ -81,21 +81,6 @@ const RECOMMENDATION_STOP_WORDS = new Set([
   'temporada',
   'episodio',
 ]);
-
-type WatchHistoryEntry = {
-  key: string;
-  type: 'movie' | 'tv' | 'anime';
-  contentId: number;
-  season?: number;
-  episode?: number;
-  completed: boolean;
-  updatedAt: string;
-  item: MediaItem;
-  positionSec?: number;
-  durationSec?: number;
-};
-
-const getWatchHistoryStorageKey = (uid: string) => `${WATCH_HISTORY_STORAGE_KEY}:${uid}`;
 
 const extractRecommendationTerms = (item: MediaItem): string[] => {
   const source = normalizeText(`${item.title || ''} ${item.name || ''} ${item.overview || ''}`);
@@ -639,21 +624,16 @@ function App() {
     type: 'movie' | 'tv' | 'anime';
     contentId: number;
     data: PlayerContent;
+    savedProgress?: MyListEntry;
   } | null>(null);
-  const [favorites, setFavorites] = useState<number[]>(() => {
-    const saved = localStorage.getItem('tiotv_favorites');
-    if (!saved) return [];
-    try {
-      return JSON.parse(saved) as number[];
-    } catch {
-      return [];
-    }
-  });
-  const [watchHistory, setWatchHistory] = useState<WatchHistoryEntry[]>([]);
+  const libraryStore = useMemo(() => createLibraryStore(authUser?.uid ?? null), [authUser?.uid]);
+  const { favorites, history: watchHistory } = useSyncExternalStore(libraryStore.subscribe, libraryStore.getSnapshot);
+
+  useEffect(() => libraryStore.connect(), [libraryStore]);
 
   useEffect(() => {
-    localStorage.setItem('tiotv_favorites', JSON.stringify(favorites));
-  }, [favorites]);
+    if (!playerContent) void libraryStore.flush();
+  }, [libraryStore, playerContent]);
 
   useEffect(() => {
     const unsubscribe = subscribeToAuth((user) => {
@@ -796,47 +776,6 @@ function App() {
       stopTracking();
     };
   }, [authUser?.uid]);
-
-  useEffect(() => {
-    if (!authUser?.uid) {
-      setWatchHistory([]);
-      return;
-    }
-
-    const saved = localStorage.getItem(getWatchHistoryStorageKey(authUser.uid));
-    if (!saved) {
-      setWatchHistory([]);
-      return;
-    }
-
-    try {
-      const parsed = JSON.parse(saved) as WatchHistoryEntry[];
-      if (!Array.isArray(parsed)) {
-        setWatchHistory([]);
-        return;
-      }
-
-      setWatchHistory(
-        parsed.filter((entry) =>
-          entry &&
-          typeof entry.contentId === 'number' &&
-          typeof entry.type === 'string' &&
-          typeof entry.updatedAt === 'string' &&
-          typeof entry.item === 'object'
-        )
-      );
-    } catch {
-      setWatchHistory([]);
-    }
-  }, [authUser?.uid]);
-
-  useEffect(() => {
-    if (!authUser?.uid) {
-      return;
-    }
-
-    localStorage.setItem(getWatchHistoryStorageKey(authUser.uid), JSON.stringify(watchHistory));
-  }, [authUser?.uid, watchHistory]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -1427,11 +1366,11 @@ function App() {
   };
 
   const toggleFavorite = (id: number) => {
-    setFavorites((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+    libraryStore.toggleFavorite(id);
   };
 
   const removeFromMyList = (entry: MyListEntry) => {
-    setWatchHistory((prev) => prev.filter((current) => current.key !== entry.key));
+    libraryStore.removeFromHistory(entry.key);
   };
 
   const openMyListPage = () => {
@@ -1651,6 +1590,7 @@ function App() {
         type: mediaType,
         contentId,
         data: { ...playerData, content_type: mediaType },
+        savedProgress: libraryStore.getSnapshot().history.find((entry) => entry.key === `${mediaType}:${contentId}`),
       });
     } catch (err) {
       console.error('❌ Erro ao abrir player:', err);
@@ -1676,15 +1616,11 @@ function App() {
     positionSec?: number;
     durationSec?: number;
   }) => {
-    if (!authUser?.uid) {
-      return;
-    }
+    const key = `${progress.type}:${progress.contentId}`;
 
-    setWatchHistory((prev) => {
-      const key = `${progress.type}:${progress.contentId}`;
-      const previous = prev.find((entry) => entry.key === key);
+    libraryStore.saveProgress(key, (previous) => {
       const sameEpisode = previous && previous.season === progress.season && previous.episode === progress.episode;
-      const nextEntry: WatchHistoryEntry = {
+      return {
         key,
         positionSec: progress.positionSec ?? (sameEpisode ? previous?.positionSec : undefined),
         durationSec: progress.durationSec ?? (sameEpisode ? previous?.durationSec : undefined),
@@ -1707,11 +1643,8 @@ function App() {
           content_type: progress.type,
         },
       };
-
-      const filtered = prev.filter((entry) => entry.key !== key);
-      return [nextEntry, ...filtered].slice(0, 50);
     });
-  }, [authUser?.uid]);
+  }, [libraryStore]);
 
   const handleLogout = async () => {
     try {
@@ -1739,6 +1672,7 @@ function App() {
         type={playerContent.type}
         contentId={playerContent.contentId}
         content={playerContent.data}
+        savedProgress={playerContent.savedProgress}
         onBack={closePlayer}
         currentUserName={userFirstName}
         currentUserPhotoURL={authUser?.photoURL}

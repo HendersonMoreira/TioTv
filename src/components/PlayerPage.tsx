@@ -14,6 +14,7 @@ type PlayerPageProps = {
   currentUserPhotoURL?: string | null;
   onOpenSettings?: () => void;
   onLogout?: () => void;
+  savedProgress?: { season?: number; episode?: number; updatedAt: string };
   onProgressChange?: (progress: {
     type: 'movie' | 'tv' | 'anime';
     contentId: number;
@@ -76,6 +77,7 @@ export function PlayerPage({
   onOpenSettings,
   onLogout,
   onProgressChange,
+  savedProgress,
 }: PlayerPageProps) {
   const [currentSeason, setCurrentSeason] = useState(1);
   const [currentEpisode, setCurrentEpisode] = useState(1);
@@ -164,6 +166,7 @@ export function PlayerPage({
 
   const flushProgress = () => {
     if (!onProgressChange) return;
+    if (type !== 'movie' && (resumePromptOpen || progressBase.current.season === undefined)) return;
     const real = timeRef.current.real;
     const pos = timeRef.current.position;
     const dur = timeRef.current.duration ?? (type === 'movie' ? movieRuntime ?? undefined : undefined);
@@ -258,14 +261,19 @@ export function PlayerPage({
 
     const key = getProgressStorageKey(type, contentId);
     const raw = window.localStorage.getItem(key);
+    // Progresso vindo da conta (pode ter sido assistido em outro PC).
+    const synced = savedProgress?.season && savedProgress.episode
+      ? { season: savedProgress.season, episode: savedProgress.episode, updatedAt: savedProgress.updatedAt }
+      : null;
 
-    if (!raw) {
+    if (!raw && !synced) {
       setResumeChecked(true);
       return;
     }
 
     try {
-      const parsed = JSON.parse(raw) as SavedProgress;
+      const local = raw ? (JSON.parse(raw) as SavedProgress) : null;
+      const parsed = synced && (!local || synced.updatedAt >= local.updatedAt) ? synced : local!;
       const hasSeason = seasons.includes(parsed.season);
       const seasonEpisodes = episodes[parsed.season] || [];
       const hasEpisode = seasonEpisodes.some((ep) => ep.episode === parsed.episode);
@@ -279,7 +287,7 @@ export function PlayerPage({
     }
 
     setResumeChecked(true);
-  }, [type, contentId, seasons, episodes, resumeChecked]);
+  }, [type, contentId, seasons, episodes, resumeChecked, savedProgress]);
 
   useEffect(() => {
     if (type === 'movie' || !resumeChecked || resumePromptOpen) {
@@ -314,7 +322,8 @@ export function PlayerPage({
       return;
     }
 
-    if (seasons.length === 0 || currentSeasonEpisodes.length === 0) {
+    // Nao grava T1E1 por cima do progresso salvo antes de o usuario escolher se quer continuar.
+    if (seasons.length === 0 || currentSeasonEpisodes.length === 0 || !resumeChecked || resumePromptOpen) {
       return;
     }
 
@@ -341,6 +350,8 @@ export function PlayerPage({
     currentSeasonEpisodes.length,
     episodes,
     onProgressChange,
+    resumeChecked,
+    resumePromptOpen,
     seasons,
     type,
   ]);
