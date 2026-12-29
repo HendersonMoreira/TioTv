@@ -436,17 +436,18 @@ export function PlayerPage({
                   console.error('Player error:', e);
                 }}
               />
-              {isWatchplay && (
-                <button
-                  type="button"
-                  className="watchplay-fullscreen-btn"
-                  onClick={toggleWatchplayFullscreen}
-                  aria-label={playerFullscreen ? 'Sair da tela cheia' : 'Ativar tela cheia'}
-                >
-                  {playerFullscreen ? 'Sair da tela cheia' : 'Tela cheia'}
-                </button>
-              )}
             </div>
+            {/* Fora do video para nao cobrir o seletor de audio do player no celular. */}
+            {isWatchplay && (
+              <button
+                type="button"
+                className="watchplay-fullscreen-btn"
+                onClick={toggleWatchplayFullscreen}
+                aria-label={playerFullscreen ? 'Sair da tela cheia' : 'Ativar tela cheia'}
+              >
+                {playerFullscreen ? 'Sair da tela cheia' : 'Tela cheia'}
+              </button>
+            )}
             {isWatchplay && fullscreenError && (
               <p className="watchplay-fullscreen-error" role="alert">
                 {fullscreenError}

@@ -127,10 +127,8 @@
 }
 
 .watchplay-fullscreen-btn {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 1;
+  display: block;
+  margin: 8px 8px 8px auto;
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 6px;
   padding: 0.55rem 0.8rem;
