@@ -169,42 +169,6 @@
   flex-wrap: wrap;
 }
 
-.server-select-wrap {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.server-select-wrap span {
-  font-size: 0.72rem;
-  color: #aaa;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-.server-select-wrap select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  border: 1px solid #444;
-  background: #202020;
-  color: #fff;
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 0.45rem 1.8rem 0.45rem 0.6rem;
-  cursor: pointer;
-  border-radius: 0;
-  transition: border-color 0.2s ease, background 0.2s ease;
-}
-
-.server-select-wrap select:hover,
-.server-select-wrap select:focus {
-  border-color: #666;
-  background: #2a2a2a;
-  outline: none;
-}
-
 .episode-label {
   font-size: 0.8rem;
   color: #ff6b6b;
@@ -563,14 +527,6 @@
     gap: 0.45rem;
   }
 
-  .server-select-wrap {
-    width: 100%;
-  }
-
-  .server-select-wrap select {
-    width: 100%;
-  }
-
   .player-controls {
     flex-direction: row;
     gap: 0.8rem;
@@ -637,15 +593,6 @@
 
   .episode-label {
     font-size: 0.75rem;
-  }
-
-  .server-select-wrap span {
-    font-size: 0.68rem;
-  }
-
-  .server-select-wrap select {
-    font-size: 0.75rem;
-    padding: 0.45rem 0.55rem;
   }
 
   .player-controls {

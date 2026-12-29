@@ -510,7 +510,3 @@ export const subscribeToAuth = (callback: (user: AuthUser | null) => void): (() 
 
     callback(toAuthUser(user));
   });
-
-export const clearAuthFlowStateForDebug = (): void => {
-  markAuthFlowEnd();
-};

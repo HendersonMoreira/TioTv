@@ -21,14 +21,6 @@ export interface MovieGenre {
   name: string;
 }
 
-export interface LoadContentResponse {
-  success: boolean;
-  items: MediaItem[];
-  has_more?: boolean;
-  page?: number;
-  total_pages?: number;
-}
-
 export interface Episode {
   season: number;
   episode: number;

@@ -30,13 +30,6 @@ export const getPosterUrlBySize = (path?: string, size = 'w342', index = 0): str
   return fallbackPosters[index % fallbackPosters.length];
 };
 
-export const getBackdropUrl = (path?: string, index = 0): string => {
-  if (path) {
-    return `https://image.tmdb.org/t/p/w1280${path}`;
-  }
-  return fallbackPosters[index % fallbackPosters.length];
-};
-
 export const getBackdropUrlBySize = (path?: string, size = 'w1280', index = 0): string => {
   if (path) {
     return `https://image.tmdb.org/t/p/${size}${path}`;
