@@ -99,7 +99,6 @@ export function PlayerPage({
 }: PlayerPageProps) {
   const [currentSeason, setCurrentSeason] = useState(1);
   const [currentEpisode, setCurrentEpisode] = useState(1);
-  const [showEpisodeList, setShowEpisodeList] = useState(false);
   const [hintUrl, setHintUrl] = useState<string | null>(null);
   const [playerFullscreen, setPlayerFullscreen] = useState(false);
   const [fullscreenError, setFullscreenError] = useState('');
@@ -355,7 +354,8 @@ export function PlayerPage({
   const goToEpisode = (season: number, episode: number) => {
     setCurrentSeason(season);
     setCurrentEpisode(episode);
-    setShowEpisodeList(false);
+    // No celular a lista fica embaixo do video; volta para ele ao escolher.
+    videoContainerRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
   };
 
   const title = content.title || content.name || 'Sem título';
@@ -506,16 +506,6 @@ export function PlayerPage({
                   </>
                 )}
 
-                {type !== 'movie' && (
-                  <button
-                    className="control-btn secondary"
-                    onClick={() => setShowEpisodeList(!showEpisodeList)}
-                  >
-                    <span>📺</span>
-                    Eps ({currentSeasonEpisodes.length})
-                  </button>
-                )}
-
                 <button
                   className="control-btn secondary"
                   onClick={() => setHintUrl(showNoSourceHint ? null : playerUrl)}
@@ -550,15 +540,9 @@ export function PlayerPage({
 
           {/* Episodes Sidebar */}
           {type !== 'movie' && (
-            <div className={`episodes-sidebar ${showEpisodeList ? 'open' : ''}`}>
+            <div className="episodes-sidebar">
               <div className="episodes-header">
                 <h4>Episódios</h4>
-                <button
-                  className="close-episodes"
-                  onClick={() => setShowEpisodeList(false)}
-                >
-                  ✕
-                </button>
               </div>
 
               {/* Season Selector */}
